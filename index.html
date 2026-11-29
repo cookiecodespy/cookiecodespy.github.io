@@ -1,855 +1,336 @@
-<!DOCTYPE html>
-<html lang="en" class="no-js">
+<!doctype html>
+<html lang="en">
 <head>
-<script>document.documentElement.classList.remove('no-js');</script>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="AI & automation builder in Santiago, Chile. I build AI agent systems that run real workflows — from WhatsApp-controlled operations to conversational booking.">
-<meta property="og:title" content="Tomas Sotz — AI & Automation Builder">
-<meta property="og:description" content="AI agent systems that run real workflows — WhatsApp-controlled operations, conversational booking in production pilot, shipped products.">
-<title>Tomas Sotz — AI & Automation Builder</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070b0f'/%3E%3Ctext x='6' y='23' font-family='monospace' font-size='18' fill='%2300d2ff'%3E%26gt;_%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --ink: #070b0f;
-    --ink-2: #0b1118;
-    --surface: #0f1722;
-    --surface-2: #131d2b;
-    --line: rgba(0, 210, 255, 0.12);
-    --line-strong: rgba(0, 210, 255, 0.4);
-    --cyan: #00d2ff;
-    --cyan-dim: rgba(0, 210, 255, 0.14);
-    --amber: #ffb454;
-    --amber-dim: rgba(255, 180, 84, 0.12);
-    --amber-line: rgba(255, 180, 84, 0.35);
-    --text: #e9eef4;
-    --text-2: #93a3b4;
-    --text-3: #51616f;
-    --ok: #4ade80;
-    --display: 'Syne', sans-serif;
-    --body: 'Archivo', sans-serif;
-    --mono: 'JetBrains Mono', monospace;
-  }
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: var(--body);
-    background: var(--ink);
-    color: var(--text);
-    line-height: 1.65;
-    overflow-x: hidden;
-  }
-
-  /* atmósfera: blueprint grid + grano */
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background-image:
-      linear-gradient(rgba(0,210,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,210,255,0.03) 1px, transparent 1px);
-    background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 40%, transparent 100%);
-    pointer-events: none; z-index: 0;
-  }
-  body::after {
-    content: '';
-    position: fixed; inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
-    pointer-events: none; z-index: 0; opacity: 0.5;
-  }
-
-  ::selection { background: var(--cyan-dim); color: var(--cyan); }
-
-  a:focus-visible, button:focus-visible {
-    outline: 2px solid var(--cyan);
-    outline-offset: 3px;
-    border-radius: 2px;
-  }
-
-  .container { max-width: 1140px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
-
-  section { padding: 110px 0; }
-
-  /* ───────── NAV ───────── */
-  nav {
-    position: fixed; top: 0; width: 100%; z-index: 100;
-    padding: 18px 0;
-    background: rgba(7, 11, 15, 0.82);
-    backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--line);
-  }
-  nav .container { display: flex; justify-content: space-between; align-items: center; }
-  .nav-logo {
-    font-family: var(--mono); font-size: 0.85rem; font-weight: 500;
-    color: var(--text-2); text-decoration: none; letter-spacing: 0.02em;
-  }
-  .nav-logo b { color: var(--cyan); font-weight: 700; }
-  .nav-logo .blink { color: var(--cyan); animation: blink 1.2s step-end infinite; }
-  .nav-links { display: flex; gap: 28px; list-style: none; }
-  .nav-links a {
-    font-family: var(--mono); font-size: 0.72rem; color: var(--text-2);
-    text-decoration: none; letter-spacing: 0.12em; text-transform: uppercase;
-    transition: color 0.2s; padding: 4px 0;
-  }
-  .nav-links a:hover, .nav-links a.active { color: var(--cyan); }
-
-  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 6px; }
-  .hamburger span { width: 22px; height: 2px; background: var(--text-2); transition: 0.3s; }
-
-  .mobile-nav {
-    display: none; position: fixed; inset: 0; z-index: 99;
-    background: rgba(7, 11, 15, 0.97);
-    align-items: center; justify-content: center; flex-direction: column; gap: 30px;
-  }
-  .mobile-nav.open { display: flex; }
-  .mobile-nav a {
-    font-family: var(--mono); font-size: 1.3rem; color: var(--text-2);
-    text-decoration: none; letter-spacing: 0.12em; text-transform: uppercase;
-  }
-  .mobile-nav a:hover { color: var(--cyan); }
-  .mobile-close { position: absolute; top: 22px; right: 26px; font-size: 1.5rem; color: var(--text-2); background: none; border: none; cursor: pointer; font-family: var(--mono); }
-
-  /* ───────── HERO ───────── */
-  .hero { min-height: 100vh; display: flex; align-items: center; padding: 140px 0 90px; position: relative; overflow: hidden; }
-  .hero-glow {
-    position: absolute; width: 720px; height: 720px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(0,210,255,0.07) 0%, transparent 65%);
-    top: 40%; left: 60%; transform: translate(-50%, -50%); pointer-events: none;
-  }
-  .hero-badge {
-    display: inline-block; font-family: var(--mono); font-size: 0.72rem;
-    color: var(--cyan); border: 1px solid var(--line); background: var(--cyan-dim);
-    padding: 7px 14px; letter-spacing: 0.1em; margin-bottom: 30px;
-    animation: rise 0.6s ease both;
-  }
-  .hero-badge::before { content: '> '; opacity: 0.65; }
-  .hero h1 {
-    font-family: var(--display); font-weight: 800;
-    font-size: clamp(2.6rem, 6.5vw, 5rem);
-    line-height: 1.02; letter-spacing: -0.025em;
-    max-width: 14ch; margin-bottom: 26px;
-    animation: rise 0.6s 0.08s ease both;
-  }
-  .hero h1 .accent { color: var(--cyan); }
-  .hero-sub {
-    font-family: var(--mono); font-size: clamp(0.82rem, 1.6vw, 0.95rem);
-    color: var(--text-2); letter-spacing: 0.04em; margin-bottom: 26px;
-    animation: rise 0.6s 0.16s ease both;
-  }
-  .hero-sub .sep { color: var(--cyan); margin: 0 10px; opacity: 0.55; }
-  .hero-pitch {
-    font-size: clamp(1rem, 1.8vw, 1.15rem); color: var(--text-2);
-    max-width: 54ch; margin-bottom: 44px; line-height: 1.75;
-    animation: rise 0.6s 0.24s ease both;
-  }
-  .hero-pitch strong { color: var(--text); font-weight: 600; }
-  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; animation: rise 0.6s 0.32s ease both; }
-
-  .btn {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
-    letter-spacing: 0.1em; text-transform: uppercase;
-    padding: 14px 28px; text-decoration: none; transition: 0.25s; cursor: pointer; border: none;
-  }
-  .btn-primary { background: var(--cyan); color: #03161c; }
-  .btn-primary:hover { background: #45e0ff; transform: translateY(-2px); box-shadow: 0 0 28px rgba(0,210,255,0.35); }
-  .btn-outline { background: transparent; color: var(--cyan); border: 1px solid var(--line-strong); }
-  .btn-outline:hover { background: var(--cyan-dim); transform: translateY(-2px); border-color: var(--cyan); }
-
-  /* status line — el detalle que delata mano humana */
-  .hero-status {
-    position: absolute; bottom: 0; left: 0; right: 0;
-    border-top: 1px solid var(--line);
-    background: rgba(11, 17, 24, 0.6);
-    animation: rise 0.6s 0.5s ease both;
-  }
-  .hero-status .container {
-    display: flex; gap: 34px; flex-wrap: wrap;
-    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em;
-    color: var(--text-3); padding-top: 13px; padding-bottom: 13px;
-  }
-  .hero-status b { color: var(--text-2); font-weight: 500; }
-  .hero-status .dot { color: var(--ok); }
-
-  /* ───────── SECTION HEADER ───────── */
-  .sec-head {
-    display: flex; align-items: baseline; gap: 16px;
-    font-family: var(--mono); margin-bottom: 14px;
-  }
-  .sec-kicker { font-size: 0.7rem; color: var(--cyan); letter-spacing: 0.22em; text-transform: uppercase; }
-  .sec-head::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--line), transparent); align-self: center; }
-  .sec-title {
-    font-family: var(--display); font-weight: 800;
-    font-size: clamp(1.9rem, 4vw, 2.8rem); letter-spacing: -0.02em;
-    line-height: 1.1; margin-bottom: 18px;
-  }
-  .sec-intro { color: var(--text-2); max-width: 60ch; margin-bottom: 56px; font-size: 1.02rem; }
-
-  /* ───────── FLAGSHIP (OpenClaw) ───────── */
-  #projects { background: var(--ink-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-
-  .flagship {
-    position: relative;
-    border: 1px solid var(--amber-line);
-    background:
-      radial-gradient(ellipse at 8% 0%, rgba(255,180,84,0.07) 0%, transparent 55%),
-      var(--surface);
-    padding: 0;
-    margin-bottom: 26px;
-    overflow: hidden;
-  }
-  .flagship-bar {
-    display: flex; align-items: center; gap: 14px;
-    padding: 13px 22px; border-bottom: 1px solid rgba(255,180,84,0.18);
-    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em;
-  }
-  .flagship-bar .path { color: var(--text-3); }
-  .flag-tag {
-    margin-left: auto; color: var(--amber);
-    border: 1px solid var(--amber-line); background: var(--amber-dim);
-    padding: 3px 10px; font-weight: 700; letter-spacing: 0.14em;
-  }
-  .flagship-body {
-    display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px;
-    padding: 44px 44px 46px;
-  }
-  .flagship h3 {
-    font-family: var(--display); font-weight: 800;
-    font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -0.02em;
-    line-height: 1.08; margin-bottom: 8px;
-  }
-  .flagship h3 em { font-style: normal; color: var(--amber); }
-  .flagship-sub {
-    font-family: var(--mono); font-size: 0.75rem; color: var(--text-3);
-    letter-spacing: 0.08em; margin-bottom: 22px;
-  }
-  .flagship-desc { color: var(--text-2); font-size: 0.98rem; line-height: 1.8; margin-bottom: 26px; }
-  .flagship-desc strong { color: var(--text); font-weight: 600; }
-
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tag {
-    font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em;
-    color: var(--cyan); background: var(--cyan-dim); border: 1px solid var(--line);
-    padding: 4px 10px;
-  }
-  .flagship .tag { color: var(--amber); background: var(--amber-dim); border-color: var(--amber-line); }
-
-  .proj-links { display: flex; gap: 20px; margin-top: 24px; }
-  .proj-link {
-    font-family: var(--mono); font-size: 0.74rem; font-weight: 700;
-    letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
-    color: var(--cyan); border-bottom: 1px solid transparent;
-    padding-bottom: 2px; transition: 0.2s;
-  }
-  .proj-link:hover { border-bottom-color: var(--cyan); }
-  .flagship .proj-link { color: var(--amber); }
-  .flagship .proj-link:hover { border-bottom-color: var(--amber); }
-
-  /* la demo: WhatsApp → terminal */
-  .demo { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .demo-label {
-    font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--text-3);
-  }
-  .bubble {
-    font-family: var(--mono); font-size: 0.78rem; line-height: 1.6;
-    padding: 12px 16px; max-width: 92%;
-    border: 1px solid rgba(74, 222, 128, 0.25);
-    background: rgba(74, 222, 128, 0.07);
-    color: #c9e8d2; align-self: flex-end;
-    border-radius: 10px 10px 2px 10px;
-  }
-  .bubble.agent {
-    align-self: flex-start;
-    border-color: var(--amber-line); background: var(--amber-dim);
-    color: #f3ddc0; border-radius: 10px 10px 10px 2px;
-  }
-  .bubble .who { display: block; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.55; margin-bottom: 4px; }
-  .term {
-    border: 1px solid var(--line); background: #0a0f15;
-    font-family: var(--mono); font-size: 0.72rem; line-height: 1.9;
-    padding: 14px 16px; color: var(--text-2);
-  }
-  .term .ln { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .term .ok { color: var(--ok); }
-  .term .cmd { color: var(--cyan); }
-  .term .dim { color: var(--text-3); }
-  .reveal.visible .term .ln { animation: rise 0.4s ease both; }
-  .reveal.visible .term .ln:nth-child(1) { animation-delay: 0.3s; }
-  .reveal.visible .term .ln:nth-child(2) { animation-delay: 0.55s; }
-  .reveal.visible .term .ln:nth-child(3) { animation-delay: 0.8s; }
-  .reveal.visible .term .ln:nth-child(4) { animation-delay: 1.05s; }
-  .term .ln { opacity: 0; }
-  .no-anim .term .ln, .reveal.visible.done .term .ln { opacity: 1; }
-
-  /* ───────── PROJECT GRID ───────── */
-  .proj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  .card {
-    border: 1px solid var(--line); background: var(--surface);
-    display: flex; flex-direction: column;
-    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
-    position: relative;
-  }
-  .card:hover {
-    border-color: var(--line-strong); transform: translateY(-4px);
-    box-shadow: 0 18px 44px rgba(0,0,0,0.45);
-  }
-  .card-bar {
-    display: flex; align-items: center; gap: 12px;
-    padding: 11px 18px; border-bottom: 1px solid var(--line);
-    font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.08em; color: var(--text-3);
-  }
-  .badge {
-    margin-left: auto; font-family: var(--mono); font-size: 0.6rem; font-weight: 700;
-    letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 9px; border: 1px solid;
-  }
-  .badge-live { color: #38bdf8; border-color: rgba(56,189,248,0.35); background: rgba(56,189,248,0.08); }
-  .badge-pilot { color: var(--ok); border-color: rgba(74,222,128,0.3); background: rgba(74,222,128,0.07); }
-  .badge-oss { color: var(--cyan); border-color: var(--line-strong); background: var(--cyan-dim); }
-  .badge-priv { color: var(--text-2); border-color: rgba(255,255,255,0.16); background: rgba(255,255,255,0.04); }
-  .card-body { padding: 26px 28px 30px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
-  .card h3 { font-family: var(--display); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; line-height: 1.25; }
-  .card p { color: var(--text-2); font-size: 0.9rem; line-height: 1.75; flex: 1; }
-  .note { font-family: var(--mono); font-size: 0.66rem; color: var(--text-3); letter-spacing: 0.04em; display: block; margin-top: 24px; }
-
-  /* ───────── EXPERIENCE ───────── */
-  .exp-card {
-    border: 1px solid var(--line); background: var(--surface);
-    padding: 36px 40px; display: grid; grid-template-columns: 220px 1fr; gap: 44px;
-    transition: border-color 0.2s;
-  }
-  .exp-card:hover { border-color: var(--line-strong); }
-  .exp-card + .exp-card { margin-top: 22px; }
-  .exp-org { font-family: var(--display); font-weight: 800; font-size: 1.3rem; }
-  .exp-role { font-family: var(--mono); font-size: 0.72rem; color: var(--cyan); letter-spacing: 0.08em; margin-top: 8px; }
-  .exp-period { font-family: var(--mono); font-size: 0.68rem; color: var(--text-3); letter-spacing: 0.08em; margin-top: 6px; }
-  .exp-body p { color: var(--text-2); font-size: 0.94rem; line-height: 1.8; margin-bottom: 14px; }
-  .exp-body p:last-child { margin-bottom: 0; }
-  .exp-body strong { color: var(--text); font-weight: 600; }
-
-  /* ───────── NOW ───────── */
-  #now { background: var(--ink-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .now-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 70px; align-items: start; }
-  .now-text p { color: var(--text-2); font-size: 1rem; line-height: 1.8; margin-bottom: 18px; }
-  .now-text strong { color: var(--text); font-weight: 600; }
-  .now-items { display: flex; flex-direction: column; gap: 11px; }
-  .now-item {
-    display: flex; align-items: center; gap: 14px;
-    padding: 15px 18px; border: 1px solid var(--line); background: var(--surface);
-    font-family: var(--mono); font-size: 0.78rem; color: var(--text-2);
-    transition: 0.2s;
-  }
-  .now-item:hover { border-color: var(--line-strong); color: var(--text); }
-  .now-item i {
-    width: 7px; height: 7px; border-radius: 50%; background: var(--cyan);
-    box-shadow: 0 0 8px var(--cyan); flex-shrink: 0;
-    animation: pulse 2.4s ease-in-out infinite;
-  }
-
-  /* ───────── SKILLS ───────── */
-  .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
-  .skill-group { border: 1px solid var(--line); background: var(--surface); padding: 28px; transition: border-color 0.2s; }
-  .skill-group:hover { border-color: var(--line-strong); }
-  .skill-group.lead { border-color: var(--line-strong); background: linear-gradient(180deg, rgba(0,210,255,0.05), transparent 60%), var(--surface); }
-  .skill-label {
-    font-family: var(--mono); font-size: 0.66rem; color: var(--cyan);
-    letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 18px;
-  }
-  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pill {
-    font-family: var(--mono); font-size: 0.74rem; color: var(--text-2);
-    background: var(--ink); border: 1px solid rgba(255,255,255,0.07);
-    padding: 6px 13px; transition: 0.2s; letter-spacing: 0.03em;
-  }
-  .pill:hover { color: var(--cyan); border-color: var(--line-strong); background: var(--cyan-dim); }
-
-  /* ───────── ABOUT ───────── */
-  #about { background: var(--ink-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .about-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 70px; align-items: start; }
-  .about-text p { color: var(--text-2); font-size: 1rem; line-height: 1.85; margin-bottom: 20px; }
-  .about-text strong { color: var(--text); font-weight: 600; }
-  .facts { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); background: var(--surface); }
-  .fact {
-    display: flex; gap: 14px; padding: 16px 20px;
-    border-bottom: 1px solid var(--line); font-size: 0.88rem; color: var(--text-2); line-height: 1.55;
-  }
-  .fact:last-child { border-bottom: none; }
-  .fact b { color: var(--text); font-weight: 600; }
-  .fact .k { font-family: var(--mono); color: var(--cyan); font-size: 0.78rem; margin-top: 2px; }
-  .fact a { color: var(--cyan); text-decoration: none; border-bottom: 1px solid var(--line-strong); transition: border-color 0.2s; }
-  .fact a:hover { border-bottom-color: var(--cyan); }
-
-  /* ───────── CONTACT ───────── */
-  .contact-desc { color: var(--text-2); font-size: 1.05rem; line-height: 1.8; max-width: 56ch; margin-bottom: 46px; }
-  .contact-links { display: flex; flex-direction: column; gap: 12px; max-width: 620px; }
-  .contact-link {
-    display: flex; align-items: center; gap: 18px;
-    padding: 20px 24px; border: 1px solid var(--line); background: var(--surface);
-    text-decoration: none; transition: 0.25s;
-  }
-  .contact-link:hover { border-color: var(--line-strong); transform: translateX(5px); }
-  .cl-icon { font-family: var(--mono); font-size: 0.85rem; color: var(--cyan); min-width: 26px; }
-  .cl-label { font-family: var(--mono); font-size: 0.7rem; color: var(--text-3); letter-spacing: 0.12em; text-transform: uppercase; min-width: 84px; }
-  .cl-value { font-size: 0.94rem; color: var(--text); }
-  .cl-arrow { margin-left: auto; color: var(--text-3); transition: 0.2s; }
-  .contact-link:hover .cl-arrow { color: var(--cyan); transform: translateX(4px); }
-
-  /* ───────── FOOTER ───────── */
-  footer { padding: 38px 0; border-top: 1px solid var(--line); position: relative; z-index: 1; }
-  footer .container { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.72rem; color: var(--text-3); letter-spacing: 0.05em; }
-  footer b { color: var(--text-2); font-weight: 500; }
-
-  /* ───────── MOTION ───────── */
-  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-
-  .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.6s ease, transform 0.6s ease; }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-  .reveal-1 { transition-delay: 0.1s; } .reveal-2 { transition-delay: 0.2s; }
-
-  /* sin JS, todo visible — el contenido nunca depende del observer */
-  .no-js .reveal { opacity: 1; transform: none; }
-  .no-js .term .ln { opacity: 1; }
-
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-    .reveal, .term .ln { opacity: 1 !important; transform: none !important; }
-  }
-
-  /* ───────── RESPONSIVE ───────── */
-  @media (max-width: 920px) {
-    .flagship-body { grid-template-columns: 1fr; gap: 36px; padding: 34px 28px 38px; }
-    .now-grid, .about-grid { grid-template-columns: 1fr; gap: 44px; }
-    .skills-grid { grid-template-columns: 1fr; }
-    .exp-card { grid-template-columns: 1fr; gap: 18px; padding: 28px; }
-    section { padding: 80px 0; }
-  }
-  @media (max-width: 680px) {
-    .proj-grid { grid-template-columns: 1fr; }
-    .nav-links { display: none; }
-    .hamburger { display: flex; }
-    .hero { padding: 120px 0 150px; }
-    .hero-status .container { gap: 14px 22px; }
-    .st-loc, .st-focus { display: none; }
-    .cl-label { display: none; }
-    .cl-value { font-size: 0.85rem; word-break: break-word; }
-    .contact-link { gap: 14px; padding: 18px 18px; }
-    footer .container { flex-direction: column; gap: 10px; text-align: center; }
-  }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tomás Sotz — AI & Automation Builder</title>
+<meta name="description" content="Tomás Sotz — Computer Engineering student (2nd year, Universidad San Sebastián, Santiago, Chile) and lead AI & automation builder at BlueBox. AI agents, automation and reliable software. Open to internships and part-time roles. English / Español.">
+<meta name="author" content="Tomás Sotz">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://cookiecodespy.github.io/">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Tomás Sotz — AI & Automation Builder">
+<meta property="og:description" content="AI agents, automation and reliable software. Computer Engineering student in Santiago, Chile. Open to internships and part-time roles.">
+<meta property="og:url" content="https://cookiecodespy.github.io/">
+<meta property="og:image" content="https://cookiecodespy.github.io/assets/site/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/site/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<link rel="preload" href="assets/site/jbm-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/site/jbm-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site/site.css">
+<noscript><style>button[data-mode-toggle], .cv-actions { display: none; }</style></noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Tomás Sotz",
+  "url": "https://cookiecodespy.github.io/",
+  "jobTitle": "Lead AI & Automation Builder (part-time)",
+  "worksFor": {"@type": "Organization", "name": "BlueBox", "url": "https://blue-box.cl"},
+  "affiliation": {"@type": "CollegeOrUniversity", "name": "Universidad San Sebastián"},
+  "description": "Second-year Computer Engineering student at Universidad San Sebastián and part-time AI & automation builder at BlueBox.",
+  "address": {"@type": "PostalAddress", "addressLocality": "Santiago", "addressCountry": "CL"},
+  "knowsLanguage": ["English", "Spanish"],
+  "knowsAbout": ["AI agents", "Multi-agent systems", "Automation", "AI evaluation", "Local LLMs", "Python", "TypeScript", "React", "Next.js", "Linux"],
+  "email": "mailto:tomas.sotz@blue-box.cl",
+  "sameAs": ["https://github.com/cookiecodespy", "https://www.linkedin.com/in/tomas-sotz-a38a11340/"],
+  "seeks": {"@type": "Demand", "description": "Internships and part-time roles in AI / agent engineering, forward-deployed engineering, solutions engineering, AI evaluation or developer relations. Santiago, Chile or remote."}
+}
+</script>
 </head>
-
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<nav aria-label="Main">
-  <div class="container">
-    <a href="#" class="nav-logo">tomas@sotz:<b>~</b>$<span class="blink">▌</span></a>
-    <ul class="nav-links">
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#about">About</a></li>
-      <li><a href="#experience">Experience</a></li>
-      <li><a href="#now">Now</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-    <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
-  </div>
-</nav>
-
-<div class="mobile-nav" id="mobileNav">
-  <button class="mobile-close" id="mobileClose" aria-label="Close menu">✕</button>
-  <a href="#projects" class="m-link">Projects</a>
-  <a href="#about" class="m-link">About</a>
-  <a href="#experience" class="m-link">Experience</a>
-  <a href="#now" class="m-link">Now</a>
-  <a href="#skills" class="m-link">Skills</a>
-  <a href="#contact" class="m-link">Contact</a>
-</div>
-
-<!-- ───────── HERO ───────── -->
-<header class="hero">
-  <div class="hero-glow"></div>
-  <div class="container">
-    <div class="hero-badge">open to AI internships &amp; collaborations</div>
-    <h1>I build AI systems that <span class="accent">actually run.</span></h1>
-    <p class="hero-sub">AI &amp; Automation Builder<span class="sep">/</span>Computer Engineering @ USS<span class="sep">/</span>Santiago, Chile</p>
-    <p class="hero-pitch">
-      Agents that execute real tasks, conversational systems in <strong>production pilots</strong>, and automation that survives contact with real users. Less chatbot demos — more systems doing work.
-    </p>
-    <div class="hero-cta">
-      <a href="#projects" class="btn btn-primary">View Projects →</a>
-      <a href="#contact" class="btn btn-outline">Get in Touch</a>
-    </div>
-  </div>
-  <div class="hero-status" aria-hidden="true">
-    <div class="container">
-      <span><span class="dot">●</span> <b>status:</b> building</span>
-      <span class="st-loc"><b>loc:</b> 33.45°S 70.66°W — SCL</span>
-      <span class="st-focus"><b>focus:</b> AI agents · automation · data pipelines</span>
-      <span><b>lang:</b> es_CL · en_US</span>
-    </div>
-  </div>
+<header class="bar" id="top">
+  <a class="brand" href="#top" aria-label="Tomás Sotz — home"><span class="red">&gt;_</span> TOMÁS SOTZ <span class="ver">v3</span></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#work">./work</a><a href="#atlas">./systems</a><a href="#terminal">./terminal</a><a href="#about">./about</a><a href="#contact">./contact</a>
+  </nav>
+  <button class="btn btn-outline mode-toggle" type="button" data-mode-toggle aria-pressed="false">RECRUITER MODE</button>
+  <noscript><a class="btn btn-outline mode-toggle" href="?mode=recruiter#cv">RECRUITER MODE</a></noscript>
 </header>
 
-<!-- ───────── PROJECTS ───────── -->
-<section id="projects">
-  <div class="container">
-    <div class="sec-head"><span class="sec-kicker">Projects</span></div>
-    <h2 class="sec-title">Things that run.</h2>
-    <p class="sec-intro">Built for real workflows — agents, conversational systems, data processing pipelines and business tools with actual users on the other side.</p>
+<!-- ===================== RECRUITER MODE (CV) ===================== -->
+<section id="cv" class="cv" aria-labelledby="cv-title">
+  <div class="cv-actions">
+    <button class="btn" type="button" data-print>Save as PDF</button>
+    <button class="btn btn-outline" type="button" data-mode-toggle>Back to full site</button>
+  </div>
+  <noscript><p class="cv-return"><a href="./#top">Back to full site</a></p></noscript>
+  <h1 id="cv-title">Tomás Sotz</h1>
+  <p class="cv-head">AI &amp; Automation Builder · Computer Engineering student (2nd year) · Santiago, Chile (UTC−3/−4) · English / Español</p>
+  <p class="cv-contact"><a href="mailto:tomas.sotz@blue-box.cl">tomas.sotz@blue-box.cl</a> · <a href="https://www.linkedin.com/in/tomas-sotz-a38a11340/">linkedin.com/in/tomas-sotz-a38a11340</a> · <a href="https://github.com/cookiecodespy">github.com/cookiecodespy</a> · <a href="https://cookiecodespy.github.io/">cookiecodespy.github.io</a></p>
+  <h2>Looking for</h2>
+  <p>Internships and part-time roles compatible with my studies: AI / agent engineering, forward-deployed engineering, solutions engineering, AI evaluation, developer relations. Santiago or remote.</p>
+  <h2>Experience</h2>
+  <p><b>BlueBox</b> — Lead AI &amp; Automation Builder · Legal representative · 2024–present (part-time while studying)<br>
+  Small family software company. I build and run AI agents, automation, internal tools and websites: a live operations board fed read-only from a production system, a WhatsApp AI receptionist piloting with a real business, a supervised PDF-to-WMS order-intake prototype that blocks on any mismatch, and the company's websites.</p>
+  <p><b>EZ Logistics</b> — Logistics operator → automation prototype · before university, plus a one-month return in early 2026<br>
+  Built a supervised PDF-to-WMS order-intake prototype to automate manual re-entry, with line-by-line validation before activation.</p>
+  <h2>Education</h2>
+  <p><b>Ingeniería Civil Informática</b> (Computer Engineering) — Universidad San Sebastián, Santiago · 2nd year<br>
+  Cisco IT Essentials — Cisco Networking Academy (<a href="https://www.credly.com/badges/a2f54417-2ce5-4580-9d05-7e8fa212b17f/public_url">verified on Credly</a>)</p>
+  <h2>Selected projects</h2>
+  <ul>
+    <li><b>Spanish News NLP Pipeline</b> (public code) — reproducible weak-supervision pipeline; macro-F1 0.43 vs 0.05 majority floor on 87 held-out headlines with weak labels. Python, scikit-learn, CI, MIT.</li>
+    <li><b>LifeOS</b> (public, live) — offline-first planner PWA; CSP without unsafe-eval; end-to-end tests.</li>
+    <li><b>AI Race Gazette</b> (public, live) — Spanish-language AI newspaper with sourced articles, archive and RSS.</li>
+    <li><b>AgentOS</b> (case study) — multi-agent orchestration kernel; v1 accepted on 14/14 machine checks (Sep 2026).</li>
+    <li><b>DONNA</b> (case study) — local-model assistant; documented how a "zero external connections" guarantee never worked.</li>
+  </ul>
+  <h2>Skills (what I built with them)</h2>
+  <p>Python (NLP pipeline, data tooling, generators) · HTML, CSS &amp; JavaScript (this site) · TypeScript / React (LifeOS) · Next.js, Prisma, Docker (WhatsApp receptionist) · PostgreSQL / SQLite · Bash &amp; Linux (Omarchy / Arch, daily) · LLM APIs, Claude Code, Codex, local models via Ollama · Git &amp; GitHub Actions.</p>
+  <h2>Community</h2>
+  <p>OpenAI Codex DevDay · Cafe Compute by Cerebras (Santiago, Sep 2026).</p>
+</section>
 
-    <!-- FLAGSHIP -->
-    <article class="flagship reveal" id="openclaw">
-      <div class="flagship-bar">
-        <span class="path">OpenClaw — personal operations layer</span>
-        <span class="flag-tag">Daily driver · since Feb 2026</span>
+<main id="main">
+<!-- ===================== HERO ===================== -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="badge"><span class="dot" aria-hidden="true"></span> SYSTEM_ONLINE · SANTIAGO, CL · OPEN TO INTERNSHIPS &amp; PART-TIME</p>
+    <h1 id="hero-title" class="name">TOMÁS <span class="red glitch" data-text="SOTZ">SOTZ</span></h1>
+    <p class="tagline">// AI agents · automation · reliable software</p>
+    <p class="typer" aria-live="off"><span class="prompt">&gt;</span> <span data-typer>Building systems that think.</span><span class="cursor" aria-hidden="true"></span></p>
+    <p class="lede">Computer Engineering student (2nd year, Universidad San Sebastián) and lead AI &amp; automation builder at <a href="https://blue-box.cl">BlueBox</a>, a small family software company where I'm also the legal representative. I build agents and automation that run real operations — and I keep receipts for every claim.</p>
+    <div class="cta">
+      <a class="btn" href="#work">&gt;_ VIEW WORK</a>
+      <a class="btn btn-outline" href="?mode=recruiter#cv" data-mode-link>RECRUITER MODE</a>
+    </div>
+    <div class="term mini" aria-label="Example terminal output">
+      <div class="term-bar"><i></i><i></i><i></i><span>tomas@omarchy:~</span></div>
+<pre class="term-body"><span class="red">$</span> whoami --verbose
+<span class="dim">[+]</span> role       AI &amp; automation builder · BlueBox
+<span class="dim">[+]</span> studying   Computer Engineering · USS (2nd year)
+<span class="dim">[+]</span> languages  English · Español (~7 years in California)
+<span class="dim">[+]</span> runs on    Omarchy · local LLMs · Claude Code · Codex
+<span class="dim">[✓]</span> doctrine   <span class="red">fail closed. fail loudly.</span></pre>
+    </div>
+  </div>
+  <figure class="identity" aria-label="ASCII portrait of Tomás Sotz built from characters, which fly to form the Omarchy logo and a code symbol">
+    <div class="id-head"><span class="red">IDENTITY_01</span><span>ASCII_RENDER · 192×150</span></div>
+    <div class="id-frame">
+      <canvas id="ascii" aria-hidden="true"></canvas>
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <span class="scan" aria-hidden="true"></span>
+    </div>
+    <figcaption class="id-foot">
+      <span class="phases" aria-hidden="true"><b data-phase="0">01 PORTRAIT</b><b data-phase="1">02 OMARCHY</b><b data-phase="2">03 &lt;/&gt;</b></span>
+      <span class="red">HUMAN INTELLIGENCE / MACHINE ASSISTED</span>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ===================== WORK ===================== -->
+<section id="work" class="section" aria-labelledby="work-title">
+  <p class="kicker">./work</p>
+  <h2 id="work-title">Things that run.</h2>
+  <p class="section-lede">Grouped by how far each one has actually gone — in production, piloting, prototype, public code, case study or R&amp;D. Private codebases are marked. I can discuss my work and share evidence I’m permitted to disclose.</p>
+  <div class="filters" role="toolbar" aria-label="Filter projects">
+    <button type="button" class="chip on" data-filter="all">all</button>
+    <button type="button" class="chip" data-filter="production">in production</button>
+    <button type="button" class="chip" data-filter="pilot">pilot / prototype</button>
+    <button type="button" class="chip" data-filter="public">public code</button>
+    <button type="button" class="chip" data-filter="case">case study</button>
+    <button type="button" class="chip" data-filter="rnd">r&amp;d</button>
+  </div>
+  <div class="grid" id="projects">
+
+    <details class="card" data-status="public" id="p-nlp">
+      <summary><span class="status st-public">PUBLIC CODE</span><h3>Spanish News NLP Pipeline</h3><p>Reproducible weak-supervision pipeline for Spanish news headlines.</p><span class="stack">Python · scikit-learn · pandas · CI</span></summary>
+      <div class="more">
+        <p><b>What I built:</b> RSS collection → accent-aware cleaning and dedup → weak labelling (6 classes) → leakage-safe stratified splits → baselines → honest macro metrics. Runs end to end on a laptop in under a minute, from a committed snapshot.</p>
+        <p><b>Result:</b> macro-F1 <b>0.43</b> against a 0.05 majority floor, on 87 held-out headlines with weak labels (one class still at F1 0). External content is treated as data, never instructions.</p>
+        <p><a href="https://github.com/cookiecodespy/spanish-news-nlp-pipeline">Code on GitHub →</a></p>
       </div>
-      <div class="flagship-body">
-        <div>
-          <h3>OpenClaw <em>Personal Ops</em></h3>
-          <p class="flagship-sub">My entire computer, controlled from WhatsApp</p>
-          <p class="flagship-desc">
-            An always-on AI operations layer for my machine. I message it like a person — <strong>it executes like a system</strong>: running commands, managing files and deployments, handling university and business workflows. Persistent memory, scheduled heartbeats, incident logging, and <strong>9 custom skills I wrote for it</strong> — agent orchestration, security review, project management. I started building my own assistant in January 2026 (Alfred OS) and moved to OpenClaw as it matured — my hardened daily driver since February 2026.
-          </p>
-          <div class="tags">
-            <span class="tag">AI Agents</span><span class="tag">WhatsApp</span><span class="tag">Linux Ops</span><span class="tag">Persistent Memory</span><span class="tag">Custom Skills</span>
-          </div>
-          <span class="note">Private operations layer — walkthrough available in an interview.</span>
-        </div>
-        <div class="demo" aria-label="Example: WhatsApp message triggers agent execution">
-          <span class="demo-label">WhatsApp — 21:47</span>
-          <div class="bubble"><span class="who">me</span>check the server and back up the database</div>
-          <div class="term">
-            <span class="ln"><span class="ok">✓</span> ssh lab server — health OK <span class="dim">(cpu 12% · disk 61%)</span></span>
-            <span class="ln"><span class="ok">✓</span> pg_dump → backups/2026-06-09.sql.gz</span>
-            <span class="ln"><span class="ok">✓</span> report sent to WhatsApp <span class="dim">(14s)</span></span>
-          </div>
-          <div class="bubble agent"><span class="who">openclaw</span>Done. Server healthy, backup stored &amp; verified. Log attached.</div>
-        </div>
+    </details>
+
+    <details class="card" data-status="public" id="p-lifeos">
+      <summary><span class="status st-public">PUBLIC · LIVE</span><h3>LifeOS</h3><p>Offline-first daily planner and habit tracker. No accounts, no server.</p><span class="stack">TypeScript · React · Vite · PWA</span></summary>
+      <div class="more">
+        <p><b>What I built:</b> timeline day view, recurring tasks, habits with streaks and a rule-based natural-language capture in Spanish (no LLM). JSX precompiled offline so the app ships under a CSP without <code>unsafe-eval</code>; boots verified headless.</p>
+        <p><a href="https://habit-app.tomas-sotz.workers.dev">Open the app →</a> · <a href="https://github.com/cookiecodespy/habit-app">Code →</a></p>
       </div>
-    </article>
+    </details>
 
-    <!-- GRID -->
-    <div class="proj-grid">
+    <details class="card" data-status="public" id="p-gazette">
+      <summary><span class="status st-public">PUBLIC · LIVE</span><h3>AI Race Gazette</h3><p>A Spanish-language newspaper that follows the AI race, with sources.</p><span class="stack">React · Vite · Python · Node</span></summary>
+      <div class="more">
+        <p><b>What I built:</b> an editorial site with full articles, an archive that separates verified from pending days, search and RSS; content validated by Python/Node scripts and a daily live smoke test. Archive currently runs through October 2026.</p>
+        <p><a href="https://cookiecodespy.github.io/ai-race-gazette/">Read it →</a> · <a href="https://github.com/cookiecodespy/ai-race-gazette">Code →</a></p>
+      </div>
+    </details>
 
-      <article class="card reveal">
-        <div class="card-bar">
-          <span>barbershop-ai</span>
-          <span class="badge badge-pilot">Pilot · in production</span>
-        </div>
-        <div class="card-body">
-          <h3>Barbershop AI Receptionist</h3>
-          <p>
-            A digital receptionist for barbershops and salons. Clients book over WhatsApp in natural language — the system parses service, staff and time from a single phrase, returns real availability, auto-assigns staff, handles cancellations, and politely refuses off-topic questions. Operator panel included; owners configure everything without touching code. Currently piloting with a real barbershop.
-          </p>
-          <div class="tags">
-            <span class="tag">Next.js</span><span class="tag">Prisma</span><span class="tag">Docker</span><span class="tag">WhatsApp API</span><span class="tag">Conversational AI</span>
-          </div>
-          <span class="note">// private codebase — happy to walk through it in an interview</span>
-        </div>
-      </article>
+    <details class="card" data-status="case" id="p-agentos">
+      <summary><span class="status st-case">CASE STUDY</span><h3>AgentOS</h3><p>Multi-agent orchestration kernel: one terminal becomes a team.</p><span class="stack">Agents · orchestration · verification</span></summary>
+      <div class="more">
+        <p><b>What it does:</b> describe a project; a chief plans it, managers and workers execute it, an auditor verifies — no human carrying messages between models.</p>
+        <p><b>Evidence:</b> v1 accepted on the sixth clean attempt with <b>14/14 checks</b> verified against the running machine (Sep 2026), including a worker killed mid-task, detected in 2 s and retried exactly once. Limitations and a postmortem where my own diagnosis was wrong are public; the implementation is private.</p>
+        <p><a href="https://github.com/cookiecodespy/agentos-case-study">Read the case study →</a></p>
+      </div>
+    </details>
 
-      <article class="card reveal reveal-1">
-        <div class="card-bar">
-          <span>spanish-news-nlp-pipeline</span>
-          <span class="badge badge-oss">Open source</span>
-        </div>
-        <div class="card-body">
-          <h3>Spanish News NLP Pipeline</h3>
-          <p>
-            End-to-end NLP pipeline over Spanish-language news: RSS collection, accent-aware cleaning and dedup, a weak-supervised 6-class dataset with leakage-safe stratified splits, baseline classifiers and honest macro metrics — <strong>F1 0.43 against a 0.05 majority floor</strong>, fully reproducible from a committed snapshot. Public evidence of how I work with data.
-          </p>
-          <div class="tags">
-            <span class="tag">Python</span><span class="tag">scikit-learn</span><span class="tag">pandas</span><span class="tag">Weak Supervision</span><span class="tag">Reproducible</span>
-          </div>
-          <div class="proj-links">
-            <a class="proj-link" href="https://github.com/cookiecodespy/spanish-news-nlp-pipeline" target="_blank" rel="noopener">GitHub →</a>
-          </div>
-        </div>
-      </article>
+    <details class="card" data-status="case" id="p-donna">
+      <summary><span class="status st-case">CASE STUDY</span><h3>DONNA</h3><p>Local-model assistant with a workspace boundary that fails closed.</p><span class="stack">Local LLMs · containment · audit</span></summary>
+      <div class="more">
+        <p><b>The finding:</b> a "zero external connections" guarantee in my own code had never worked — an import error swallowed by <code>2&gt;/dev/null || true</code> — while the self-test reported success. The writeup has the timestamps that proved it and the audit method that caught it.</p>
+        <p><a href="https://github.com/cookiecodespy/donna-case-study">Read the case study →</a></p>
+      </div>
+    </details>
 
-      <article class="card reveal">
-        <div class="card-bar">
-          <span>habit-app</span>
-          <span class="badge badge-oss">Open source</span>
-        </div>
-        <div class="card-body">
-          <h3>habit-app</h3>
-          <p>
-            A daily planner and habit tracker inspired by Structured: timeline-first day view, habits with streaks, fast capture. Built end-to-end as a complete product — data model, UI polish, and the boring details that make an app feel finished.
-          </p>
-          <div class="tags">
-            <span class="tag">JavaScript</span><span class="tag">PWA</span><span class="tag">Product Design</span>
-          </div>
-          <div class="proj-links">
-            <a class="proj-link" href="https://github.com/cookiecodespy/habit-app" target="_blank" rel="noopener">GitHub →</a>
-          </div>
-        </div>
-      </article>
+    <details class="card" data-status="production" id="p-board">
+      <summary><span class="status st-prod">IN PRODUCTION</span><h3>Live operations board</h3><p>A wall-screen view of warehouse operations for a logistics team.</p><span class="stack">Node · cron · read-only integration</span></summary>
+      <div class="more">
+        <p><b>What I built:</b> a board refreshed every 5 minutes from the production system in <b>read-only</b> mode, with monthly throughput derived from status history. Date discrepancies are documented for review with operations before the monthly figures are treated as final. Available through BlueBox. Private code.</p>
+      </div>
+    </details>
 
-      <article class="card reveal reveal-1">
-        <div class="card-bar">
-          <span>cash-flow</span>
-          <span class="badge badge-priv">Private build</span>
-        </div>
-        <div class="card-body">
-          <h3>Cash Flow</h3>
-          <p>
-            Personal finance dashboard for Chilean bank statements: CSV/XLSX ingestion, normalization and dedup, automatic categorization, and transfer detection so money moved between own accounts never counts as income or expense. Local-first by design — bank data never leaves the machine. Unit-tested money logic.
-          </p>
-          <div class="tags">
-            <span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Data Ingestion</span><span class="tag">Vitest</span>
-          </div>
-          <span class="note">Private build — source available on request.</span>
-        </div>
-      </article>
+    <details class="card" data-status="production" id="p-sites">
+      <summary><span class="status st-prod">LIVE</span><h3>Corporate websites</h3><p>blue-box.cl and ez-logistics.cl — designed, built and deployed.</p><span class="stack">Next.js · React · Vite · Tailwind</span></summary>
+      <div class="more">
+        <p>Service narrative, responsive builds and deployment for a software company and a logistics operator.</p>
+        <p><a href="https://blue-box.cl">blue-box.cl →</a> · <a href="https://www.ez-logistics.cl/ez-logistics/">ez-logistics.cl →</a></p>
+      </div>
+    </details>
 
-      <article class="card reveal">
-        <div class="card-bar">
-          <span>bluebox-web</span>
-          <span class="badge badge-live">Live</span>
-        </div>
-        <div class="card-body">
-          <h3>BlueBox Web</h3>
-          <p>
-            Corporate site for BlueBox — custom software, integrations, automation and AI-ready operations. Polished service narrative, trust signals, case-style sections and a production-ready responsive build.
-          </p>
-          <div class="tags">
-            <span class="tag">Next.js</span><span class="tag">TypeScript</span><span class="tag">Tailwind CSS</span>
-          </div>
-          <div class="proj-links">
-            <a class="proj-link" href="https://cookiecodespy.github.io/bluebox-web/" target="_blank" rel="noopener">Live →</a>
-            <a class="proj-link" href="https://github.com/cookiecodespy/bluebox-web" target="_blank" rel="noopener">GitHub →</a>
-          </div>
-        </div>
-      </article>
+    <details class="card" data-status="pilot" id="p-barber">
+      <summary><span class="status st-pilot">PILOT</span><h3>WhatsApp AI receptionist</h3><p>Clients book a barbershop over WhatsApp in natural language.</p><span class="stack">Next.js · Prisma · Docker · WhatsApp API</span></summary>
+      <div class="more">
+        <p><b>What it does:</b> parses service, staff and time from one phrase, returns real availability, assigns staff, handles cancellations and politely refuses off-topic requests; owners configure everything from an operator panel. Piloting with a real business. Private code — walkthrough on request.</p>
+      </div>
+    </details>
 
-      <article class="card reveal reveal-1">
-        <div class="card-bar">
-          <span>ez-logistics.cl</span>
-          <span class="badge badge-live">Live</span>
-        </div>
-        <div class="card-body">
-          <h3>EZ Logistics Website</h3>
-          <p>
-            Public website for a Chilean logistics operation — services, industries, technology partners and contact paths organized into a clear commercial flow. Structure, responsive UI, deployment and content for a real business.
-          </p>
-          <div class="tags">
-            <span class="tag">React</span><span class="tag">Vite</span><span class="tag">Tailwind CSS</span>
-          </div>
-          <div class="proj-links">
-            <a class="proj-link" href="https://www.ez-logistics.cl/ez-logistics/" target="_blank" rel="noopener">Live →</a>
-          </div>
-        </div>
-      </article>
+    <details class="card" data-status="pilot" id="p-wms">
+      <summary><span class="status st-pilot">PROTOTYPE</span><h3>WMS order intake</h3><p>Client orders arrived as PDFs and were re-typed by hand.</p><span class="stack">PDF parsing · Excel layer · supervised RPA</span></summary>
+      <div class="more">
+        <p><b>What I built:</b> PDF parsing → canonical Excel layer → a supervised RPA bot that loads orders with line-by-line validation; <b>activation stays blocked on any mismatch</b>. I then designed the API integration; the project is now continued by BlueBox's senior engineer.</p>
+      </div>
+    </details>
 
+    <details class="card" data-status="pilot" id="p-openclaw">
+      <summary><span class="status st-pilot">DAILY USE</span><h3>OpenClaw ops layer</h3><p>My machine, operated from WhatsApp.</p><span class="stack">Agents · Linux ops · persistent memory</span></summary>
+      <div class="more">
+        <p>Commands, files, deployments and scheduled checks from a chat, with persistent memory, incident logging and custom skills I wrote. In daily use since February 2026; automations run on local models.</p>
+      </div>
+    </details>
+
+    <details class="card" data-status="rnd" id="p-platform">
+      <summary><span class="status st-rnd">R&amp;D</span><h3>BlueBox Agents Platform</h3><p>The layer that lets AI agents work with company systems safely.</p><span class="stack">Identity · permissions · audit · human approval</span></summary>
+      <div class="more">
+        <p>Identity, permissions, privacy checks before the model sees data, capability contracts, audit trails and human approval — so agents can act on business systems without becoming a liability. Private R&amp;D.</p>
+      </div>
+    </details>
+
+    <details class="card" data-status="rnd" id="p-audit">
+      <summary><span class="status st-rnd">R&amp;D</span><h3>Forensic audit of a legacy system</h3><p>Understand before touching: evidence first, production untouched.</p><span class="stack">Provenance · SHA-256 manifests · evidence levels</span></summary>
+      <div class="more">
+        <p>Before any integration, I verified provenance across 22,083 files, removed credentials before lab use and tagged every finding VERIFIED / PROBABLE / UNKNOWN. Nothing was run against production.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== ATLAS ===================== -->
+<section id="atlas" class="section" aria-labelledby="atlas-title">
+  <p class="kicker">./systems</p>
+  <h2 id="atlas-title">Systems atlas.</h2>
+  <p class="section-lede">How the projects connect through the tools they use. Hover or tap a node.</p>
+  <div class="atlas-wrap"><svg id="atlas-svg" role="img" aria-label="Network of projects and the technologies they use"></svg><p class="atlas-info" id="atlas-info" aria-live="polite">Select a node.</p></div>
+</section>
+
+<!-- ===================== DOCTRINE ===================== -->
+<section id="doctrine" class="section doctrine" aria-labelledby="doctrine-title">
+  <p class="kicker">./doctrine</p>
+  <h2 id="doctrine-title">Fail closed. <span class="red">Fail loudly.</span></h2>
+  <div class="cols">
+    <p>Most of what I build runs unattended. In that world the interesting engineering isn't the model — it's what happens when the system is wrong and nobody is watching. A guard that aborts silently is a guard you don't have.</p>
+    <div class="labels">
+      <p><code class="lab ok">[VERIFIED]</code> checked against the running system</p>
+      <p><code class="lab as">[ASSERTED]</code> an agent said so — not evidence yet</p>
+      <p><code class="lab un">[UNKNOWN]</code> not demonstrable with what we have</p>
+    </div>
+  </div>
+  <p class="transparency"><b>How I work with AI:</b> I build with AI coding agents (Claude Code, Codex) under written acceptance criteria and independent reviews, and I verify what they ship. I can explain the design, technical decisions, my contribution, and how I verified the projects featured here.</p>
+</section>
+
+<!-- ===================== LOG ===================== -->
+<section id="log" class="section" aria-labelledby="log-title">
+  <p class="kicker">./log</p>
+  <h2 id="log-title">git log --oneline</h2>
+  <ol class="log">
+    <li><time>2026-10</time><b>ai-race-gazette</b><span>Spanish AI newspaper with sourced articles and RSS</span></li>
+    <li><time>2026-09</time><b>agentos · donna</b><span>case studies published: 14/14 acceptance checks · fail-closed audit</span></li>
+    <li><time>2026-09</time><b>cafe-compute</b><span>community meetup by Cerebras in Santiago, by personal invitation</span></li>
+    <li><time>2026</time><b>devday</b><span>OpenAI Codex DevDay</span></li>
+    <li><time>2026-06</time><b>nlp-pipeline</b><span>reproducible Spanish NLP · macro-F1 0.43 vs 0.05 floor</span></li>
+    <li><time>2026-04</time><b>lifeos</b><span>offline-first PWA · CSP without unsafe-eval</span></li>
+    <li><time>2026</time><b>receptionist</b><span>WhatsApp AI receptionist, piloting with a real business</span></li>
+    <li><time>2026-02</time><b>openclaw</b><span>my machine operated from WhatsApp · in daily use</span></li>
+    <li><time>2026-Q1</time><b>wms-intake</b><span>supervised PDF-to-WMS prototype · blocks on mismatch</span></li>
+    <li><time>2024</time><b>bluebox</b><span>joined the family software company · now legal representative</span></li>
+  </ol>
+</section>
+
+<!-- ===================== TERMINAL ===================== -->
+<section id="terminal" class="section" aria-labelledby="terminal-title">
+  <p class="kicker">./terminal</p>
+  <h2 id="terminal-title">Ask the system.</h2>
+  <p class="section-lede">A small shell over this page's facts. Try <code>help</code>, <code>projects</code> or <code>contact</code>. It runs nothing on any server.</p>
+  <div class="term big" id="shell">
+    <div class="term-bar"><i></i><i></i><i></i><span>tomas@omarchy:~/portfolio</span></div>
+    <div class="term-body" id="shell-out" role="log" aria-live="polite"></div>
+    <form class="term-input" id="shell-form" autocomplete="off">
+      <label for="shell-in" class="prompt-label"><span class="red">tomas@omarchy</span>:~$</label>
+      <input id="shell-in" name="cmd" spellcheck="false" autocapitalize="off" aria-label="Terminal command">
+    </form>
+    <div class="quick" aria-label="Quick commands">
+      <button type="button" data-cmd="whoami">whoami</button><button type="button" data-cmd="projects">projects</button><button type="button" data-cmd="stack">stack</button><button type="button" data-cmd="now">now</button><button type="button" data-cmd="contact">contact</button>
     </div>
   </div>
 </section>
 
-<!-- ───────── ABOUT ───────── -->
-<section id="about">
-  <div class="container">
-    <div class="sec-head"><span class="sec-kicker">About</span></div>
-    <h2 class="sec-title">Background</h2>
-    <div class="about-grid">
-      <div class="about-text reveal">
-        <p>
-          I'm a <strong>Computer Engineering student</strong> at Universidad San Sebastián in Santiago. Before that I spent about seven years in the United States, finishing high school at <strong>Fremont High School in Sunnyvale, California</strong> — which left me with a practical lens on the tech industry and English I still use every day.
-        </p>
-        <p>
-          Most of my hands-on work runs through <strong>BlueBox</strong>, a small family tech operation where I build websites, internal tools and automation for connected businesses. Real problems, real constraints, real users — it's where everything I learn gets tested.
-        </p>
-        <p>
-          Outside coursework I follow independent learning tracks in AI and automation — open courseware from <strong>NVIDIA, Stanford, MIT and Harvard</strong> — to stay close to what's current and fill the gaps formal education doesn't cover fast enough.
-        </p>
-      </div>
-      <div class="facts reveal reveal-1">
-        <div class="fact"><span class="k">›</span><span><b>Location:</b> Santiago, Chile</span></div>
-        <div class="fact"><span class="k">›</span><span><b>High school:</b> Fremont HS, Sunnyvale, CA — ~7 years in the US</span></div>
-        <div class="fact"><span class="k">›</span><span><b>University:</b> Computer Engineering, Universidad San Sebastián</span></div>
-        <div class="fact"><span class="k">›</span><span><b>Certification:</b> Cisco IT Essentials — <a href="https://www.credly.com/badges/a2f54417-2ce5-4580-9d05-7e8fa212b17f/public_url" target="_blank" rel="noopener">verified on Credly ↗</a></span></div>
-        <div class="fact"><span class="k">›</span><span><b>Homelab:</b> Dell PowerEdge R715 + an RTX 4060 Ti workstation — I run open-weight LLMs locally (Ollama) and self-host experiments, prototyping offline before anything touches a paid API.</span></div>
-        <div class="fact"><span class="k">›</span><span><b>Self-study:</b> NVIDIA, Stanford, MIT, Harvard open courseware</span></div>
-        <div class="fact"><span class="k">›</span><span><b>Languages:</b> Spanish (native) · English (fluent)</span></div>
-        <div class="fact"><span class="k">›</span><span><b>Focus:</b> AI agents, automation systems, business tooling</span></div>
-      </div>
+<!-- ===================== ABOUT ===================== -->
+<section id="about" class="section" aria-labelledby="about-title">
+  <p class="kicker">./about</p>
+  <h2 id="about-title">About.</h2>
+  <div class="cols">
+    <div>
+      <p>I'm a Computer Engineering student at Universidad San Sebastián in Santiago. Before that I spent about seven years in the United States, finishing high school in California — which left me with a practical lens on the tech industry and English I use every day.</p>
+      <p>Most of my hands-on work runs through BlueBox, our family software company, where I'm the legal representative and lead the AI and automation work. Real problems, real constraints, real users — it's where everything I learn gets tested. I started on a warehouse floor, which is why I care about systems that remove manual work instead of adding dashboards nobody reads.</p>
     </div>
+    <dl class="facts">
+      <dt>Location</dt><dd>Santiago, Chile · remote-friendly</dd>
+      <dt>Languages</dt><dd>English · Español</dd>
+      <dt>Daily setup</dt><dd>Omarchy (Arch + Hyprland) · Claude Code · Codex</dd>
+      <dt>Homelab</dt><dd>Dell PowerEdge R715 + RTX 4060 Ti — local models before any paid API</dd>
+      <dt>Stack</dt><dd>Python · TypeScript · React · Next.js · Node · PostgreSQL · SQLite · Docker · Bash · GitHub Actions</dd>
+      <dt>Certification</dt><dd>Cisco IT Essentials · <a href="https://www.credly.com/badges/a2f54417-2ce5-4580-9d05-7e8fa212b17f/public_url">Credly</a></dd>
+    </dl>
   </div>
 </section>
 
-<!-- ───────── EXPERIENCE ───────── -->
-<section id="experience">
-  <div class="container">
-    <div class="sec-head"><span class="sec-kicker">Experience</span></div>
-    <h2 class="sec-title">Where I've worked</h2>
-    <div class="exp-card reveal">
-      <div>
-        <div class="exp-org">BlueBox</div>
-        <div class="exp-role">Software &amp; Automation Builder</div>
-        <div class="exp-period">2024 — present</div>
-      </div>
-      <div class="exp-body">
-        <p>
-          BlueBox is a small family tech operation where I handle software for connected businesses — mostly logistics and warehouse-adjacent. The work is practical: <strong>corporate websites, internal operational tools, and automation</strong>.
-        </p>
-        <p>
-          Delivered: the BlueBox and EZ Logistics websites, the <strong>WMS order-intake automation prototype</strong> (full story below), and smaller tools supporting day-to-day operations. I handle requirements, design, build and deployment myself — I move fast and own the decisions.
-        </p>
-      </div>
-    </div>
-
-    <div class="exp-card reveal reveal-1">
-      <div>
-        <div class="exp-org">EZ Logistics</div>
-        <div class="exp-role">Logistics Operator → Automation Prototype</div>
-        <div class="exp-period">pre-university · 1-month return, early 2026</div>
-      </div>
-      <div class="exp-body">
-        <p>
-          I started on the warehouse floor — the kind of job where you see operational waste firsthand. Coming back for a month in early 2026, I found the team re-typing every client order from PDF into the WMS by hand, order by order.
-        </p>
-        <p>
-          So I built a working prototype to close the gap: <strong>PDF parsing into structured data, a canonical Excel layer, and a supervised RPA bot</strong> that loads orders into the WMS with line-by-line validation — activation stays blocked on any mismatch. BlueBox then handed me their full WMS codebase (~470 PHP files) to design the API integration; the project is now continued by BlueBox's senior WMS engineer.
-        </p>
-      </div>
-    </div>
+<!-- ===================== CONTACT ===================== -->
+<section id="contact" class="section contact" aria-labelledby="contact-title">
+  <p class="kicker">./contact</p>
+  <h2 id="contact-title">Open a channel.</h2>
+  <p class="section-lede">Internships, part-time roles, collaborations and community events around agent systems, applied AI, automation and security — in English or Spanish.</p>
+  <div class="links">
+    <a class="btn" href="mailto:tomas.sotz@blue-box.cl">&gt;_ tomas.sotz@blue-box.cl</a>
+    <a class="btn btn-outline" href="https://www.linkedin.com/in/tomas-sotz-a38a11340/">LinkedIn</a>
+    <a class="btn btn-outline" href="https://github.com/cookiecodespy">GitHub</a>
+    <a class="btn btn-outline" href="?mode=recruiter#cv" data-mode-link>CV (recruiter mode)</a>
   </div>
 </section>
+</main>
 
-<!-- ───────── NOW ───────── -->
-<section id="now">
-  <div class="container">
-    <div class="sec-head"><span class="sec-kicker">Now</span></div>
-    <h2 class="sec-title">What I'm working on</h2>
-    <div class="now-grid">
-      <div class="now-text reveal">
-        <p>
-          Right now I'm focused on <strong>AI agents doing useful work</strong> — wiring them across tools, APIs and business workflows so they execute multi-step tasks without falling apart. Less interested in chatbots; more interested in systems that finish the job.
-        </p>
-        <p>
-          That means a lot of <strong>data processing and pipeline automation</strong> for real operations, multi-agent coordination experiments with <strong>Claude Code and OpenClaw</strong>, and keeping the production pilots alive — because nothing teaches faster than real users.
-        </p>
-      </div>
-      <div class="now-items reveal reveal-1">
-        <div class="now-item"><i></i>Building &amp; testing AI agent workflows</div>
-        <div class="now-item"><i></i>Data processing &amp; pipeline automation</div>
-        <div class="now-item"><i></i>Multi-agent coordination — OpenClaw + Claude Code</div>
-        <div class="now-item"><i></i>Conversational booking pilot in production</div>
-        <div class="now-item"><i></i>Self-study: NVIDIA, Stanford, MIT open courseware</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ───────── SKILLS ───────── -->
-<section id="skills">
-  <div class="container">
-    <div class="sec-head"><span class="sec-kicker">Skills</span></div>
-    <h2 class="sec-title">Technical stack</h2>
-    <div class="skills-grid">
-      <div class="skill-group lead reveal">
-        <div class="skill-label">AI &amp; Automation</div>
-        <div class="pills">
-          <span class="pill">AI Agents</span><span class="pill">LLM APIs</span><span class="pill">Prompt Engineering</span><span class="pill">Workflow Automation</span><span class="pill">Claude Code</span><span class="pill">Codex</span><span class="pill">OpenClaw</span>
-        </div>
-      </div>
-      <div class="skill-group reveal reveal-1">
-        <div class="skill-label">ML &amp; Data</div>
-        <div class="pills">
-          <span class="pill">scikit-learn</span><span class="pill">pandas</span><span class="pill">Text Classification</span><span class="pill">Local LLMs — Ollama</span><span class="pill">Gemma 4 12B · Qwen 3 14B · DeepSeek-R1 14B · Llama 3.2 Vision</span><span class="pill">Supabase / Postgres</span><span class="pill">Cloudflare</span>
-        </div>
-      </div>
-      <div class="skill-group reveal reveal-1">
-        <div class="skill-label">Languages</div>
-        <div class="pills">
-          <span class="pill">Python</span><span class="pill">JavaScript / TypeScript</span><span class="pill">Java</span><span class="pill">SQL</span><span class="pill">Bash</span><span class="pill">HTML / CSS</span>
-        </div>
-      </div>
-      <div class="skill-group reveal reveal-2">
-        <div class="skill-label">Tools &amp; Systems</div>
-        <div class="pills">
-          <span class="pill">Git / GitHub</span><span class="pill">Linux</span><span class="pill">Docker</span><span class="pill">Dell R715 homelab</span><span class="pill">RTX 4060 Ti</span><span class="pill">REST APIs</span><span class="pill">Node.js</span><span class="pill">Next.js</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ───────── CONTACT ───────── -->
-<section id="contact">
-  <div class="container">
-    <div class="sec-head"><span class="sec-kicker">Contact</span></div>
-    <h2 class="sec-title">Get in touch</h2>
-    <p class="contact-desc reveal">
-      If you're working on something in AI, automation or software — and you need someone who can actually build it — I'm open to the conversation.
-    </p>
-    <div class="contact-links reveal reveal-1">
-      <a href="mailto:tomisotz@outlook.cl" class="contact-link">
-        <span class="cl-icon">@</span><span class="cl-label">Email</span>
-        <span class="cl-value">tomisotz@outlook.cl</span><span class="cl-arrow">→</span>
-      </a>
-      <a href="https://www.linkedin.com/in/tomas-sotz-a38a11340/" target="_blank" rel="noopener" class="contact-link">
-        <span class="cl-icon">in</span><span class="cl-label">LinkedIn</span>
-        <span class="cl-value">linkedin.com/in/tomas-sotz-a38a11340</span><span class="cl-arrow">→</span>
-      </a>
-      <a href="https://github.com/cookiecodespy" target="_blank" rel="noopener" class="contact-link">
-        <span class="cl-icon">{}</span><span class="cl-label">GitHub</span>
-        <span class="cl-value">github.com/cookiecodespy</span><span class="cl-arrow">→</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="container">
-    <span><b>Tomas Sotz</b> — AI &amp; Automation Builder</span>
-    <span>built by hand, no template · Santiago, Chile · 2026</span>
-  </div>
+<footer class="foot">
+  <p><span class="red">tomas@omarchy</span>:~$ exit <span class="dim">— connection closed. fail closed, fail loudly.</span></p>
+  <p class="dim">Built with AI pair-programmers, reviewed by hand · no frameworks, no trackers · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/cookiecodespy/cookiecodespy.github.io">source</a></p>
 </footer>
 
-<script>
-  // reveal on scroll
-  const reveals = document.querySelectorAll('.reveal');
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        // tras la animación del log del flagship, fijar opacidad
-        setTimeout(() => e.target.classList.add('done'), 1600);
-        obs.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  reveals.forEach(el => obs.observe(el));
-
-  // mobile nav
-  const burger = document.getElementById('hamburger');
-  const mnav = document.getElementById('mobileNav');
-  document.getElementById('mobileClose').addEventListener('click', () => mnav.classList.remove('open'));
-  burger.addEventListener('click', () => mnav.classList.add('open'));
-  document.querySelectorAll('.m-link').forEach(l => l.addEventListener('click', () => mnav.classList.remove('open')));
-
-  // active nav link
-  const sections = document.querySelectorAll('section[id], header.hero');
-  const links = document.querySelectorAll('.nav-links a');
-  const navObs = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting && e.target.id) {
-        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
-      }
-    });
-  }, { threshold: 0.4 });
-  sections.forEach(s => navObs.observe(s));
-</script>
-
+<script src="assets/site/site.js" type="module"></script>
 </body>
 </html>
