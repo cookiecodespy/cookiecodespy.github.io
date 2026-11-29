@@ -8,11 +8,11 @@ Live: <https://cookiecodespy.github.io> · Recruiter mode (printable CV): <https
 - **Interactive terminal** over the page's facts (`help`, `projects`, `open <id>`, `stack`, `contact`, `cv`), with history and tab completion. It runs nothing on any server.
 - **Projects grouped by maturity** — in production, pilot/prototype, public code, case study, R&D. Readable without JavaScript.
 - **Systems atlas** — projects and the tools they use, as an interactive graph (mouse, touch and keyboard).
-- **Recruiter mode** — a plain CV view with a shareable URL and print-to-PDF styles.
+- **Recruiter mode** — a shareable CV with print styles. The same CV opens at `?mode=recruiter#cv` without JavaScript and can be printed from the browser menu.
 - **Machine-readable** — JSON-LD `Person`, [`llms.txt`](llms.txt), sitemap and Open Graph image.
 
 ## Stack
-Plain HTML, CSS and JavaScript — no framework, no build step, no trackers. Fonts: JetBrains Mono subset (SIL OFL 1.1, see `assets/site/JetBrainsMono-OFL.txt`). Omarchy logo from the MIT-licensed Omarchy project, used to refer to the OS I run.
+Plain HTML, CSS and JavaScript — no framework, no build step, no trackers. Fonts: JetBrains Mono subset (SIL OFL 1.1, see `assets/site/JetBrainsMono-OFL.txt`). The Omarchy figure in `ascii.json` is derived from the upstream [icon](https://github.com/omacom/omarchy/blob/f4378f0de5b44d331ee943746a97872b718a6c18/icon.png) and [wordmark](https://github.com/omacom/omarchy/blob/f4378f0de5b44d331ee943746a97872b718a6c18/logo.svg). [Omarchy MIT license and copyright notice](assets/site/Omarchy-LICENSE.txt).
 
 ```
 index.html               page and all content
@@ -30,4 +30,4 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 ## Notes
 - Respects `prefers-reduced-motion` (static portrait, no loops) and pauses animation when off-screen.
-- The ASCII data is generated from the portrait and logo sources in a private lab repository (`profile-readme-v2/scripts/hero`).
+- The ASCII animation uses precomputed paths between the owner’s portrait, the Omarchy figure and the code symbol.

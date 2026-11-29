@@ -21,6 +21,7 @@
 <link rel="preload" href="assets/site/jbm-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/site/jbm-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site/site.css">
+<noscript><style>button[data-mode-toggle], .cv-actions { display: none; }</style></noscript>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -29,7 +30,8 @@
   "url": "https://cookiecodespy.github.io/",
   "jobTitle": "Lead AI & Automation Builder (part-time)",
   "worksFor": {"@type": "Organization", "name": "BlueBox", "url": "https://blue-box.cl"},
-  "alumniOf": {"@type": "CollegeOrUniversity", "name": "Universidad San Sebastián"},
+  "affiliation": {"@type": "CollegeOrUniversity", "name": "Universidad San Sebastián"},
+  "description": "Second-year Computer Engineering student at Universidad San Sebastián and part-time AI & automation builder at BlueBox.",
   "address": {"@type": "PostalAddress", "addressLocality": "Santiago", "addressCountry": "CL"},
   "knowsLanguage": ["English", "Spanish"],
   "knowsAbout": ["AI agents", "Multi-agent systems", "Automation", "AI evaluation", "Local LLMs", "Python", "TypeScript", "React", "Next.js", "Linux"],
@@ -48,14 +50,16 @@
     <a href="#work">./work</a><a href="#atlas">./systems</a><a href="#terminal">./terminal</a><a href="#about">./about</a><a href="#contact">./contact</a>
   </nav>
   <button class="btn btn-outline mode-toggle" type="button" data-mode-toggle aria-pressed="false">RECRUITER MODE</button>
+  <noscript><a class="btn btn-outline mode-toggle" href="?mode=recruiter#cv">RECRUITER MODE</a></noscript>
 </header>
 
 <!-- ===================== RECRUITER MODE (CV) ===================== -->
-<section id="cv" class="cv" aria-labelledby="cv-title" hidden>
+<section id="cv" class="cv" aria-labelledby="cv-title">
   <div class="cv-actions">
     <button class="btn" type="button" data-print>Save as PDF</button>
     <button class="btn btn-outline" type="button" data-mode-toggle>Back to full site</button>
   </div>
+  <noscript><p class="cv-return"><a href="./#top">Back to full site</a></p></noscript>
   <h1 id="cv-title">Tomás Sotz</h1>
   <p class="cv-head">AI &amp; Automation Builder · Computer Engineering student (2nd year) · Santiago, Chile (UTC−3/−4) · English / Español</p>
   <p class="cv-contact"><a href="mailto:tomas.sotz@blue-box.cl">tomas.sotz@blue-box.cl</a> · <a href="https://www.linkedin.com/in/tomas-sotz-a38a11340/">linkedin.com/in/tomas-sotz-a38a11340</a> · <a href="https://github.com/cookiecodespy">github.com/cookiecodespy</a> · <a href="https://cookiecodespy.github.io/">cookiecodespy.github.io</a></p>
@@ -63,22 +67,22 @@
   <p>Internships and part-time roles compatible with my studies: AI / agent engineering, forward-deployed engineering, solutions engineering, AI evaluation, developer relations. Santiago or remote.</p>
   <h2>Experience</h2>
   <p><b>BlueBox</b> — Lead AI &amp; Automation Builder · Legal representative · 2024–present (part-time while studying)<br>
-  Small family software company. I build and run AI agents, automation, internal tools and websites: a live operations board fed read-only from a production system, a WhatsApp AI receptionist piloting with a real business, PDF-to-WMS order intake that blocks on any mismatch, and the company's websites.</p>
+  Small family software company. I build and run AI agents, automation, internal tools and websites: a live operations board fed read-only from a production system, a WhatsApp AI receptionist piloting with a real business, a supervised PDF-to-WMS order-intake prototype that blocks on any mismatch, and the company's websites.</p>
   <p><b>EZ Logistics</b> — Logistics operator → automation prototype · before university, plus a one-month return in early 2026<br>
-  Built the order-intake prototype that replaced manual re-typing of client PDFs into the WMS (supervised RPA with line-by-line validation).</p>
+  Built a supervised PDF-to-WMS order-intake prototype to automate manual re-entry, with line-by-line validation before activation.</p>
   <h2>Education</h2>
   <p><b>Ingeniería Civil Informática</b> (Computer Engineering) — Universidad San Sebastián, Santiago · 2nd year<br>
   Cisco IT Essentials — Cisco Networking Academy (<a href="https://www.credly.com/badges/a2f54417-2ce5-4580-9d05-7e8fa212b17f/public_url">verified on Credly</a>)</p>
   <h2>Selected projects</h2>
   <ul>
-    <li><b>Spanish News NLP Pipeline</b> (public code) — reproducible weak-supervision pipeline; macro-F1 0.43 vs 0.05 majority floor on 87 held-out headlines. Python, scikit-learn, CI, MIT.</li>
+    <li><b>Spanish News NLP Pipeline</b> (public code) — reproducible weak-supervision pipeline; macro-F1 0.43 vs 0.05 majority floor on 87 held-out headlines with weak labels. Python, scikit-learn, CI, MIT.</li>
     <li><b>LifeOS</b> (public, live) — offline-first planner PWA; CSP without unsafe-eval; end-to-end tests.</li>
     <li><b>AI Race Gazette</b> (public, live) — Spanish-language AI newspaper with sourced articles, archive and RSS.</li>
     <li><b>AgentOS</b> (case study) — multi-agent orchestration kernel; v1 accepted on 14/14 machine checks (Sep 2026).</li>
     <li><b>DONNA</b> (case study) — local-model assistant; documented how a "zero external connections" guarantee never worked.</li>
   </ul>
   <h2>Skills (what I built with them)</h2>
-  <p>Python (NLP pipeline, data tooling, generators) · TypeScript / React (LifeOS, this site) · Next.js, Prisma, Docker (WhatsApp receptionist) · PostgreSQL / SQLite · Bash &amp; Linux (Omarchy / Arch, daily) · LLM APIs, Claude Code, Codex, local models via Ollama · Git &amp; GitHub Actions.</p>
+  <p>Python (NLP pipeline, data tooling, generators) · HTML, CSS &amp; JavaScript (this site) · TypeScript / React (LifeOS) · Next.js, Prisma, Docker (WhatsApp receptionist) · PostgreSQL / SQLite · Bash &amp; Linux (Omarchy / Arch, daily) · LLM APIs, Claude Code, Codex, local models via Ollama · Git &amp; GitHub Actions.</p>
   <h2>Community</h2>
   <p>OpenAI Codex DevDay · Cafe Compute by Cerebras (Santiago, Sep 2026).</p>
 </section>
@@ -124,7 +128,7 @@
 <section id="work" class="section" aria-labelledby="work-title">
   <p class="kicker">./work</p>
   <h2 id="work-title">Things that run.</h2>
-  <p class="section-lede">Grouped by how far each one has actually gone — in production, piloting, prototype, public code, case study or R&amp;D. Private codebases are marked; I'm happy to walk through any of them in an interview.</p>
+  <p class="section-lede">Grouped by how far each one has actually gone — in production, piloting, prototype, public code, case study or R&amp;D. Private codebases are marked. I can discuss my work and share evidence I’m permitted to disclose.</p>
   <div class="filters" role="toolbar" aria-label="Filter projects">
     <button type="button" class="chip on" data-filter="all">all</button>
     <button type="button" class="chip" data-filter="production">in production</button>
@@ -249,7 +253,7 @@
       <p><code class="lab un">[UNKNOWN]</code> not demonstrable with what we have</p>
     </div>
   </div>
-  <p class="transparency"><b>How I work with AI:</b> I build with AI coding agents (Claude Code, Codex) under written acceptance criteria and independent reviews, and I verify what they ship. Everything on this page is something I can walk you through line by line.</p>
+  <p class="transparency"><b>How I work with AI:</b> I build with AI coding agents (Claude Code, Codex) under written acceptance criteria and independent reviews, and I verify what they ship. I can explain the design, technical decisions, my contribution, and how I verified the projects featured here.</p>
 </section>
 
 <!-- ===================== LOG ===================== -->
@@ -265,7 +269,7 @@
     <li><time>2026-04</time><b>lifeos</b><span>offline-first PWA · CSP without unsafe-eval</span></li>
     <li><time>2026</time><b>receptionist</b><span>WhatsApp AI receptionist, piloting with a real business</span></li>
     <li><time>2026-02</time><b>openclaw</b><span>my machine operated from WhatsApp · in daily use</span></li>
-    <li><time>2026-Q1</time><b>wms-intake</b><span>PDF → supervised RPA into a production WMS · blocks on mismatch</span></li>
+    <li><time>2026-Q1</time><b>wms-intake</b><span>supervised PDF-to-WMS prototype · blocks on mismatch</span></li>
     <li><time>2024</time><b>bluebox</b><span>joined the family software company · now legal representative</span></li>
   </ol>
 </section>

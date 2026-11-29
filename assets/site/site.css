@@ -149,7 +149,7 @@ h2{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 16px;letter-spacing
 .term.big .term-body{height:340px;overflow-y:auto}
 .term-input{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
 .prompt-label{white-space:nowrap;font-size:13px;color:var(--dim)}
-#shell-in{flex:1;background:transparent;border:0;color:var(--white);font:13px var(--font);outline:none;caret-color:var(--red)}
+#shell-in{flex:1;min-width:0;background:transparent;border:0;color:var(--white);font:13px var(--font);caret-color:var(--red)}
 .quick{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}
 .quick button{font:12px var(--font);background:transparent;color:var(--dim);border:1px solid var(--line);padding:5px 10px;cursor:pointer}
 .quick button:hover{color:#000;background:var(--red);border-color:var(--red)}
@@ -164,11 +164,13 @@ h2{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 16px;letter-spacing
 
 /* ---------- recruiter mode ---------- */
 .cv{position:relative;z-index:2;max-width:860px;margin:28px auto 40px;padding:40px 32px 64px;background:#fff;color:#111;font-size:14.5px;line-height:1.6}
+.cv:not(:target),.has-recruiter-control .cv{display:none}
+body.recruiter .cv{display:block}
 .cv h1{font-size:34px;margin:0 0 4px;color:#000}
 .cv h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#c41e00;margin:26px 0 8px;border-bottom:1px solid #e5e5e5;padding-bottom:4px}
 .cv a{color:#111}
 .cv-head{font-weight:700;margin:0 0 4px}
-.cv-contact{margin:0;color:#444}
+.cv-contact{margin:0;color:#444;overflow-wrap:anywhere}
 .cv ul{padding-left:20px}
 .cv-actions{display:flex;gap:10px;justify-content:flex-end;margin-bottom:22px}
 .cv .btn-outline{color:#c41e00;border-color:#c41e00}
@@ -177,7 +179,7 @@ body.recruiter{background:#f4f4f4}
 body.recruiter .bar{background:#000}
 
 @media print{
-  .bar,main,.foot,.cv-actions,body::before,body::after{display:none!important}
+  .bar,main,.foot,.cv-actions,.cv-return,body::before,body::after{display:none!important}
   body{background:#fff}
   .cv{display:block!important;padding:0;max-width:none}
   .cv a{text-decoration:none}

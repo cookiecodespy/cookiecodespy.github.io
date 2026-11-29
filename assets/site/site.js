@@ -8,10 +8,9 @@ const store = {
 };
 
 /* ------------------------------------------------------------------ recruiter mode */
-const cv = $("#cv");
+document.body.classList.add("has-recruiter-control");
 function setMode(on, push = true) {
   document.body.classList.toggle("recruiter", on);
-  cv.hidden = !on;
   $$("[data-mode-toggle]").forEach(b => b.setAttribute("aria-pressed", String(on)));
   store.set("recruiter", on ? "1" : "0");
   if (push) {
@@ -69,13 +68,14 @@ async function asciiEngine() {
   const N = small ? 650 : data.glyphs.length;
   const pick = i => small ? Math.floor(i * data.glyphs.length / N) : i;
   const T = { src: [], om: [], code: [] };
+  const glyphs = [];
   for (let k = 0; k < N; k++) {
     const i = pick(k);
+    glyphs.push(data.glyphs[i]);
     T.src.push([data.src[2 * i], data.src[2 * i + 1]]);
     T.om.push([data.om[2 * i], data.om[2 * i + 1]]);
     T.code.push([data.code_t[2 * i], data.code_t[2 * i + 1]]);
   }
-  const glyphs = [...data.glyphs].filter((_, i) => !small || i % Math.ceil(data.glyphs.length / N) === 0).slice(0, N);
   const cells = name => {
     const out = [];
     data[name].forEach((line, y) => { for (let x = 0; x < line.length; x++) if (line[x] !== " ") out.push([x, y, line[x]]); });
@@ -273,12 +273,13 @@ asciiEngine();
     gazette: ["AI Race Gazette", "public · live", "Spanish AI newspaper with sources, archive and RSS", "https://cookiecodespy.github.io/ai-race-gazette/"],
     agentos: ["AgentOS", "case study", "multi-agent kernel · v1 accepted on 14/14 machine checks", "https://github.com/cookiecodespy/agentos-case-study"],
     donna: ["DONNA", "case study", "local-model assistant · the guarantee that never worked", "https://github.com/cookiecodespy/donna-case-study"],
-    board: ["Live operations board", "in production", "read-only, refreshed every 5 min, discrepancies reviewed with operations", ""],
+    board: ["Live operations board", "in production", "read-only, refreshed every 5 min, date discrepancies documented for operations review", ""],
     sites: ["Corporate websites", "live", "blue-box.cl · ez-logistics.cl", "https://blue-box.cl"],
     receptionist: ["WhatsApp AI receptionist", "pilot", "natural-language booking for a real barbershop", ""],
     wms: ["WMS order intake", "prototype", "PDF → supervised RPA · blocks on any mismatch", ""],
     openclaw: ["OpenClaw ops layer", "daily use", "my machine operated from WhatsApp, local models", ""],
     platform: ["BlueBox Agents Platform", "r&d", "identity, permissions, audit and human approval for agents", ""],
+    audit: ["Forensic audit of a legacy system", "r&d", "verified provenance and labeled findings before any production integration", ""],
   };
   const link = u => u ? ` <a href="${u}">${esc(u.replace("https://", ""))}</a>` : "";
   const cmds = {
@@ -287,8 +288,8 @@ asciiEngine();
     whoami: () => kv([["name", "Tomás Sotz"], ["role", "Lead AI &amp; automation builder · BlueBox (legal representative)"], ["studying", "Computer Engineering · USS · 2nd year"],
       ["location", "Santiago, Chile · remote-friendly"], ["languages", "English · Español (~7 years in California)"], ["open to", "internships &amp; part-time: AI/agent eng · FDE · solutions · AI evaluation · DevRel"]]),
     projects: () => Object.entries(projects).map(([id, p]) => `<span class="out-key">${esc(id.padEnd(13))}</span>${esc(p[0])} <span class="dim">[${esc(p[1])}]</span>`).join("\n") + `\n\n<span class="dim">try: open nlp</span>`,
-    open: arg => { const p = projects[arg]; if (!p) return `<span class="out-err">open: unknown project "${esc(arg || "")}" — try "projects"</span>`; return kv([["project", esc(p[0])], ["status", esc(p[1])], ["summary", esc(p[2])]]) + (p[3] ? "\n" + `<span class="out-key">${"link".padEnd(12)}</span>` + link(p[3]).trim() : `\n<span class="dim">private code — walkthrough available in an interview</span>`); },
-    stack: () => kv([["python", "NLP pipeline, data tooling, generators"], ["typescript", "LifeOS, this site"], ["next.js", "WhatsApp receptionist, websites"], ["data", "PostgreSQL, SQLite"],
+    open: arg => { const p = projects[arg]; if (!p) return `<span class="out-err">open: unknown project "${esc(arg || "")}" — try "projects"</span>`; return kv([["project", esc(p[0])], ["status", esc(p[1])], ["summary", esc(p[2])]]) + (p[3] ? "\n" + `<span class="out-key">${"link".padEnd(12)}</span>` + link(p[3]).trim() : `\n<span class="dim">private code — shareable evidence can be discussed in an interview</span>`); },
+    stack: () => kv([["python", "NLP pipeline, data tooling, generators"], ["typescript", "LifeOS"], ["html/css/js", "this site"], ["next.js", "WhatsApp receptionist, websites"], ["data", "PostgreSQL, SQLite"],
       ["linux", "Omarchy (Arch + Hyprland) daily, homelab"], ["ai", "LLM APIs, Claude Code, Codex, local models (Ollama)"], ["ci", "GitHub Actions"]]),
     now: () => "Wiring AI agents across tools, APIs and business workflows so they finish multi-step tasks without falling apart;\nkeeping production pilots alive; 2nd year of Computer Engineering. Open to internships and part-time roles.",
     log: () => $$(".log li").map(li => `<span class="out-key">${esc(li.querySelector("time").textContent.padEnd(9))}</span>${esc(li.querySelector("b").textContent.padEnd(18))}<span class="dim">${esc(li.querySelector("span").textContent)}</span>`).join("\n"),
@@ -314,11 +315,17 @@ asciiEngine();
   input.addEventListener("keydown", e => {
     if (e.key === "ArrowUp") { e.preventDefault(); if (hi > 0) input.value = hist[--hi]; }
     else if (e.key === "ArrowDown") { e.preventDefault(); input.value = hi < hist.length - 1 ? hist[++hi] : (hi = hist.length, ""); }
-    else if (e.key === "Tab") {
+    else if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      const text = input.value.trimStart().toLowerCase();
+      const project = /^open\s+(\S*)$/.exec(text);
+      const prefix = project ? project[1] : text.trimEnd();
+      if (!prefix) return;
+      const options = Object.keys(project ? projects : cmds);
+      const matches = options.filter(option => option.startsWith(prefix));
+      if (matches.length > 1) print(`<span class="dim">${matches.join("  ")}</span>`);
+      if (matches.length !== 1 || matches[0] === prefix) return;
       e.preventDefault();
-      const [c, a] = input.value.split(/\s+/);
-      if (a !== undefined && c === "open") { const m = Object.keys(projects).filter(k => k.startsWith(a)); if (m.length === 1) input.value = `open ${m[0]}`; }
-      else { const m = Object.keys(cmds).filter(k => k.startsWith(c)); if (m.length === 1) input.value = m[0] + (m[0] === "open" ? " " : ""); else if (m.length) print(`<span class="dim">${m.join("  ")}</span>`); }
+      input.value = project ? `open ${matches[0]}` : matches[0];
     }
   });
   $$(".quick button").forEach(b => b.addEventListener("click", () => { run(b.dataset.cmd); input.focus({ preventScroll: true }); }));
