@@ -77,17 +77,17 @@ h2{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 16px;letter-spacing
 .identity{margin:0;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,40,0,.05),rgba(0,0,0,.6));padding:14px 14px 12px}
 .id-head,.id-foot{display:flex;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.08em;color:var(--dim)}
 .id-head{margin-bottom:10px}
-.id-frame{position:relative;aspect-ratio:4/5;width:100%}
+.id-frame{position:relative;aspect-ratio:192/240;width:100%}
 #ascii{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .corner{position:absolute;width:18px;height:18px;border-color:var(--red);border-style:solid;opacity:.85;pointer-events:none}
 .tl{top:-4px;left:-4px;border-width:2px 0 0 2px}.tr{top:-4px;right:-4px;border-width:2px 2px 0 0}
 .bl{bottom:-4px;left:-4px;border-width:0 0 2px 2px}.br{bottom:-4px;right:-4px;border-width:0 2px 2px 0}
+.scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);
+  box-shadow:0 0 14px var(--red);top:0;opacity:.7;animation:scan 5.5s linear infinite;pointer-events:none}
+@keyframes scan{0%{top:0}100%{top:100%}}
 .id-foot{margin-top:12px;flex-wrap:wrap}
 .phases{display:flex;gap:12px}.phases b{font-weight:400;color:var(--dim2);transition:color .3s}.phases b.on{color:var(--white)}
 .phases b.on::before{content:"■ ";color:var(--red)}
-.anim-controls{display:flex;gap:6px}
-.anim-controls button{font:inherit;letter-spacing:.06em;background:none;border:1px solid var(--line);color:var(--dim);padding:4px 8px;min-height:28px;cursor:pointer}
-.anim-controls button:hover{color:var(--white);border-color:var(--red)}
 
 /* ---------- work ---------- */
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
