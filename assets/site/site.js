@@ -404,7 +404,7 @@ asciiEngine();
     now: () => "BlueBox · Building an agent harness. Read-only order lookup in the lab. Next up: local inference.",
     log: () => $$(".log li").map(li => `<span class="out-key">${esc(li.querySelector("time").textContent.padEnd(9))}</span>${esc(li.querySelector("b").textContent.padEnd(18))}<span class="dim">${esc(li.querySelector("span").textContent)}</span>`).join("\n"),
     demo: () => { $("#challenge").open=true; $("#challenge").scrollIntoView(); $("#approve").focus({preventScroll:true});return "Opening the order check…"; },
-    contact: () => kv([["email", `<a href="mailto:tomas.sotz@blue-box.cl">tomas.sotz@blue-box.cl</a>`], ["linkedin", `<a href="https://www.linkedin.com/in/tomas-sotz-a38a11340/">/in/tomas-sotz-a38a11340</a>`], ["github", `<a href="https://github.com/cookiecodespy">cookiecodespy</a>`]]),
+    contact: () => kv([["email", `<a href="mailto:tomas.sotz@blue-box.cl">tomas.sotz@blue-box.cl</a>`], ["linkedin", `<a href="https://www.linkedin.com/in/tomassotz">/in/tomassotz</a>`], ["github", `<a href="https://github.com/cookiecodespy">cookiecodespy</a>`]]),
     cv: () => { setTimeout(() => setMode(true), 250); return "opening recruiter mode…"; },
     sudo: () => `<span class="out-err">This terminal only supports portfolio commands.</span>`,
     exit: () => "Try <span class=\"out-key\">contact</span>.",
